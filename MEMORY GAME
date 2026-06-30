@@ -99,7 +99,7 @@
   <header>
     <div class="brand">
       <div class="ic">🧠</div>
-      <div><h1>MindFlip</h1><div class="sub">memory match · IQ trainer</div></div>
+      <div><h1>MindFlip</h1><div class="sub">memory match · new icons every round</div></div>
     </div>
     <div class="stats">
       <span class="pill moves" id="moves">0 moves</span>
@@ -129,7 +129,20 @@
 </div>
 
 <script>
-  const ICONS = ['🍕','🚀','🎨','🐙','🌈','⚡','🎮','🍩'];
+  const ICON_POOL = [
+    // fruits
+    '🍎','🍌','🍇','🍉','🍓','🍍','🥭','🍒','🍑','🥝','🍋','🍊',
+    // veggies
+    '🥕','🌽','🍆','🥦','🥑','🧅','🥔','🌶️','🍄','🥒',
+    // food
+    '🍕','🍔','🍩','🍰','🍣','🌮','🍦','🧁','🍪','🥐',
+    // curious / mystery
+    '🔮','🧬','🗝️','🦂','♟️','🧿','⚗️','🪐','🦉','🐉','⏳','🎭','🛸','🧭','🔭','🗿','💎','🧪','🌌','🪬','🕯️','🧠','🦴','🪙'
+  ];
+  function pickIcons(){
+    const shuffled = shuffle([...ICON_POOL]);
+    return shuffled.slice(0, 8);
+  }
   const boardEl = document.getElementById('board');
   const movesEl = document.getElementById('moves');
   const timeEl = document.getElementById('time');
@@ -137,7 +150,7 @@
   const overlay = document.getElementById('overlay');
   const finalStats = document.getElementById('finalStats');
 
-  let deck, flipped, matchedCount, moves, seconds, timerId, locked;
+  let deck, flipped, matchedCount, moves, seconds, timerId, locked, matchTarget;
   let best = sessionStorage.getItem('mindflip-best');
   bestEl.textContent = best ? `Best ${best}` : 'Best —';
 
@@ -150,9 +163,11 @@
   }
 
   function buildBoard(){
+    const ICONS = pickIcons();
     deck = shuffle([...ICONS, ...ICONS]).map((icon,i)=>({id:i, icon, flipped:false, matched:false}));
     flipped = [];
     matchedCount = 0;
+    matchTarget = ICONS.length;
     moves = 0;
     seconds = 0;
     locked = false;
@@ -201,7 +216,7 @@
         matchedCount++;
         flipped = [];
         locked = false;
-        if(matchedCount === ICONS.length) finishGame();
+        if(matchedCount === matchTarget) finishGame();
       } else {
         setTimeout(()=>{
           a.card.flipped = false; b.card.flipped = false;
